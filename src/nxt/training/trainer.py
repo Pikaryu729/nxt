@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -143,6 +144,14 @@ class LoraTrainer:
         use_bf16 = device == "cuda" and dtype == torch.bfloat16
         use_fp16 = device == "cuda" and dtype == torch.float16
 
+        effective_batch = max(
+            1,
+            self.config.training.batch_size * self.config.training.gradient_accumulation_steps,
+        )
+        steps_per_epoch = max(1, math.ceil(len(train_ds) / effective_batch))
+        total_steps = steps_per_epoch * self.config.training.epochs
+        warmup_steps = int(round(total_steps * self.config.training.warmup_ratio))
+
         args = transformers.TrainingArguments(
             output_dir=str(output_dir / "checkpoints"),
             num_train_epochs=self.config.training.epochs,
@@ -150,7 +159,7 @@ class LoraTrainer:
             per_device_eval_batch_size=self.config.training.batch_size,
             gradient_accumulation_steps=self.config.training.gradient_accumulation_steps,
             learning_rate=self.config.training.learning_rate,
-            warmup_ratio=self.config.training.warmup_ratio,
+            warmup_steps=warmup_steps,
             weight_decay=self.config.training.weight_decay,
             logging_steps=self.config.training.logging_steps,
             save_strategy="no",
@@ -158,7 +167,8 @@ class LoraTrainer:
             bf16=use_bf16,
             fp16=use_fp16,
             use_cpu=(device == "cpu"),
-            report_to=[],
+            report_to="none",
+            remove_unused_columns=False,
             seed=self.config.dataset.seed,
         )
 

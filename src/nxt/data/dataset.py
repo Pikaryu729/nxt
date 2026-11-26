@@ -187,7 +187,9 @@ def build_dataset(
         rng = random.Random(config.seed)
         target_replay = 0
         if new_samples and config.replay_ratio > 0 and old_samples:
-            desired = int(round(len(new_samples) * config.replay_ratio / max(1e-6, 1.0 - config.replay_ratio)))
+            desired = int(
+                round(len(new_samples) * config.replay_ratio / max(1e-6, 1.0 - config.replay_ratio))
+            )
             target_replay = min(len(old_samples), config.max_replay_samples, max(1, desired))
 
         replay_samples = rng.sample(old_samples, target_replay) if target_replay > 0 else []

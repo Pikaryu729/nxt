@@ -199,10 +199,7 @@ class MarkovModel:
         def add_table(table: dict[str, float] | None, weight: float) -> None:
             if not table or weight <= 0.0:
                 return
-            if prefix:
-                filtered = {c: v for c, v in table.items() if c.startswith(prefix)}
-            else:
-                filtered = table
+            filtered = {c: v for c, v in table.items() if c.startswith(prefix)} if prefix else table
             total = sum(filtered.values())
             if total <= 0.0:
                 return
@@ -238,7 +235,9 @@ class MarkovModel:
             "cwd": {k: _round_dict(v) for k, v in self.cwd_counts.items()},
         }
         tmp = path.with_suffix(path.suffix + ".tmp")
-        tmp.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        tmp.write_text(
+            json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+        )
         tmp.replace(path)
 
     @classmethod

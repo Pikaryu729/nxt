@@ -298,6 +298,9 @@ def predict(
     recent: list[str] = typer.Argument(..., help="Recent commands in chronological order"),
     cwd: str = typer.Option("~", "--cwd", help="Current working directory"),
     config_path: Path | None = typer.Option(None, "--config", "-c", help="Path to YAML config"),
+    adapter_dir: Path | None = typer.Option(
+        None, "--adapter", "-a", help="Adapter directory (defaults to active registry adapter)"
+    ),
     candidates: int = typer.Option(3, "--k", help="Number of candidates to generate"),
 ) -> None:
     """Predict the next shell command given recent command context."""
@@ -318,11 +321,10 @@ def predict(
         include_cwd=cfg.dataset.include_cwd,
         include_exit_code=cfg.dataset.include_exit_code,
     )
-    active = ModelRegistry(cfg.project.models_dir).get_active()
-    predictor = ShellPredictor(
-        cfg,
-        adapter_dir=Path(active.adapter_path) if active else None,
-    )
+    if adapter_dir is None:
+        active = ModelRegistry(cfg.project.models_dir).get_active()
+        adapter_dir = Path(active.adapter_path) if active else None
+    predictor = ShellPredictor(cfg, adapter_dir=adapter_dir)
     preds = predictor.predict(prompt, num_candidates=candidates)
     for idx, cmd in enumerate(preds, start=1):
         console.print(f"{idx}. {cmd}")

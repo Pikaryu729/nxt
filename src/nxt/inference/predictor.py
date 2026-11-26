@@ -77,6 +77,8 @@ class ShellPredictor:
                 num_beams=max(1, num_candidates),
                 num_return_sequences=max(1, num_candidates),
                 do_sample=False,
+                stop_strings=["\n"],
+                tokenizer=self._tokenizer,
                 pad_token_id=self._tokenizer.pad_token_id,
                 eos_token_id=self._tokenizer.eos_token_id,
             )

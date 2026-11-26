@@ -98,7 +98,9 @@ class EventStore:
                 INSERT INTO watermarks (source, last_timestamp_ns, updated_at_ns)
                 VALUES (?, ?, ?)
                 ON CONFLICT(source) DO UPDATE SET
-                    last_timestamp_ns = MAX(watermarks.last_timestamp_ns, excluded.last_timestamp_ns),
+                    last_timestamp_ns = MAX(
+                        watermarks.last_timestamp_ns, excluded.last_timestamp_ns
+                    ),
                     updated_at_ns = excluded.updated_at_ns
                 """,
                 (source, int(timestamp_ns), now_ns),
