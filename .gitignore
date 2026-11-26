@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+
+# Local ML artifacts, datasets, and sensitive shell history
+data/
+models/
+runs/
+artifacts/
+*.db
+*.db-shm
+*.db-wal
+*.jsonl
+*.parquet
+*.safetensors
+*.bin
+*.gguf
+
+# Rust
+client/target/
+
+# Environment & OS
+.env
+.env.*
+.DS_Store

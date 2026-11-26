@@ -1,0 +1,40 @@
+# Lightweight configuration for CPU development & quick smoke tests
+project:
+  name: nxt-small-cpu
+  data_dir: data
+  models_dir: models
+  runs_dir: runs
+
+atuin:
+  db_path: null
+  include_failed_commands: false
+  min_command_length: 2
+  max_command_length: 256
+
+model:
+  base_model: "HuggingFaceTB/SmolLM2-135M"
+  max_seq_length: 256
+  device: "cpu"
+  dtype: "fp32"
+
+lora:
+  r: 8
+  alpha: 16
+  dropout: 0.05
+  target_modules:
+    - "q_proj"
+    - "v_proj"
+
+training:
+  epochs: 1
+  batch_size: 2
+  gradient_accumulation_steps: 4
+  learning_rate: 3.0e-4
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  logging_steps: 5
+  resume_from_active_adapter: true
+
+continual:
+  min_new_events: 20
+  min_score_delta: 0.0
