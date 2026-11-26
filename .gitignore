@@ -8,11 +8,11 @@ __pycache__/
 dist/
 build/
 
-# Local ML artifacts, datasets, and sensitive shell history
-data/
-models/
-runs/
-artifacts/
+# Local ML artifacts, datasets, and sensitive shell history (root-level only)
+/data/
+/models/
+/runs/
+/artifacts/
 *.db
 *.db-shm
 *.db-wal
